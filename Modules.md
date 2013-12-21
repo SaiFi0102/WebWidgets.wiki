@@ -5,7 +5,9 @@ Most of the built in modules are necessary for WebWidgets program to function ho
 Since modules can be interconnected to provide greater functionality. Therefore modules follow a set of rules before increasing their version as WebWidgets program may 
 
 ## Versioning
-Each module has a version in the format 3.3.1(major.minor.fix). Choosing a new version should be on the basis of it's changes as described below, however, choosing between a major or minor version increment is up to the developer choice.
+Each module has a version in the format 3.3.1(major.minor.fix). If a module is dependent on another module then it may provide a range of the Major and Minor versions of that dependency module. If the dependency module is present but out of the acceptable range of version then the dependent module will be disabled. If although version is out of range but the changes does not cause any conflict with the dependency functions then the user can simply edit the accepted range.
+
+Choosing a new version should be on the basis of it's changes as described below, however, choosing between a major or minor version increment is up to the developer's choice.
 ### Fix/Patch changes
 In case of a new version in which depending modules would still function as expected, the right-most version should be incremented. If a new version includes API change or database schema change then minor or major version should be incremented.
 ### Minor changes
