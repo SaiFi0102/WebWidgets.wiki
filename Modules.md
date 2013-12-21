@@ -5,4 +5,10 @@ Most of the built in modules are necessary for WebWidgets program to function ho
 Since modules can be interconnected to provide greater functionality. Therefore modules follow a set of rules before increasing their version as WebWidgets program may 
 
 ## Versioning
-Each module has a version in the format 3.3.1(major.minor.fix). 
+Each module has a version in the format 3.3.1(major.minor.fix). Choosing a new version should be on the basis of it's changes as described below, however, choosing between a major or minor version increment is up to the developer choice.
+### Fix/Patch changes
+In case of a new version in which depending modules would still function as expected, the right-most version should be incremented. If a new version includes API change or database schema change then minor or major version should be incremented.
+### Minor changes
+In case of a new version in which depending modules would likely cause unexpected behavior and the new version include such changes that the depending modules could easily be updated to work with the newer version then the middle version(minor version) should be incremented and the Fix version should be made 0.
+### Major changes
+In case of a new version in which depending modules would cause unexpected behavior or cause fatal errors and the new version include such changes that the depending modules would also have to be restructured to work with the newer version then the first version(major version) should be incremented and the Fix and Minor versions should be made 0.
