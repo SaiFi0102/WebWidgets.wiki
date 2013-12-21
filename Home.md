@@ -6,3 +6,8 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Database storage system(ORM) with backend support(SQLite3, MySQL, PostgreSQL, Firebird)
 * Extensibility‎ by allowing new modules and modification of built in modules from dynamically linked libraries.
 * Control Panel to add/remove/modify the built in modules.
+
+## Todo
+* StylesDatabase::CreateCssStyleSheets() on first WApplication
+* Keep a record of hostnames used to visit website
+* Built in style
