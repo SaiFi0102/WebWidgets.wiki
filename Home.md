@@ -10,7 +10,6 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 ## Todo
 * Configuration and allowing removing or forcefully adding www
 * AccessPaths used to fix conflicts between internal paths between all modules
-* Fix order of FirstAccessPath lookup
 * Fix DboDatabase::FetchAll not reloading properly
 * Keep a record of hostnames used to visit website
 * StylesDatabase::CreateCssStyleSheets() on first WApplication
