@@ -8,11 +8,10 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Control Panel to add/remove/modify the built in modules.
 
 ## Todo
-* Use DboLocalizedStrings to create WLocale from code in LanguagesDatabase::GetLocaleFromCode()
 * Configuration and allowing removing or forcefully adding www
 * AccessPaths used to fix conflicts between internal paths between all modules
-* StylesDatabase::CreateCssStyleSheets() on first WApplication
 * Fix order of FirstAccessPath lookup
 * Fix DboDatabase::FetchAll not reloading properly
 * Keep a record of hostnames used to visit website
+* StylesDatabase::CreateCssStyleSheets() on first WApplication
 * Built in style
