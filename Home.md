@@ -8,6 +8,8 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Control Panel to add/remove/modify the built in modules.
 
 ## Todo
+* Mobile access path
+* Application::internalPathAfter
 * Add all ISO languages to database and add another field to distinguish between if language is to be used
 * Configuration and allowing removing or forcefully adding www
 * AccessPaths used to fix conflicts between internal paths between all modules
