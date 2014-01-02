@@ -8,15 +8,15 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Control Panel to add/remove/modify the built in modules.
 
 ## Todo
-* Use Wt::Dbo::ptr<Dbo> instead of Dbo in DboDatases because contents in a ptr are not meant to be changed. Even creating .css file is not necessary if ptr<Dbo> can be used since the memory is shared
-* Get access path from internal path and host name in AccessPathDatabase
+* Use `Wt::Dbo::ptr<Dbo>` instead of `Dbo` in DboDatases because contents in a ptr are not meant to be changed. Even creating .css file is not necessary if ptr<Dbo> can be used since the memory is shared
+* Get access path from internal path and host name in `AccessPathDatabase`
 * Configuration of mobile browser redirect mode
 * Mobile access path
-* Application::internalPathAfter
+* `Application::internalPathAfter()`
 * Add all ISO languages to database and add another field to distinguish between if language is to be used
 * Configuration and allowing removing or forcefully adding www
 * AccessPaths used to fix conflicts between internal paths between all modules
-* Fix DboDatabase::FetchAll not reloading properly
+* Fix `DboDatabase::FetchAll()` not reloading properly
 * Keep a record of hostnames used to visit website
-* StylesDatabase::CreateCssStyleSheets() on first WApplication
+* `StylesDatabase::CreateCssStyleSheets()` on first `WApplication`
 * Built in style
