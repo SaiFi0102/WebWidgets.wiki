@@ -8,6 +8,7 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Control Panel to add/remove/modify the built in modules.
 
 ## Todo
+* Handle errors by emitting a signal to allow admin widgets that log errors
 * Use `Wt::Dbo::ptr<Dbo>` instead of `Dbo` in DboDatases because contents in a ptr are not meant to be changed. Even creating .css file is not necessary if ptr<Dbo> can be used since the memory is shared
 * Get access path from internal path and host name in `AccessPathDatabase`
 * Configuration of mobile browser redirect mode
