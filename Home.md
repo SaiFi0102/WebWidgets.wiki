@@ -12,6 +12,7 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Get access path from internal path and host name in `AccessPathDatabase`
 * Configuration of mobile browser redirect mode
 * Mobile access path
+* Instead of assuming the ID of a dbo use `ptr<C>::id()`
 * `Application::internalPathAfter()`
 * Add all ISO languages to database and add another field to distinguish between if language is to be used
 * Configuration and allowing removing or forcefully adding www
