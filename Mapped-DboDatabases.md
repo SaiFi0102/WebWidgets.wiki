@@ -8,6 +8,7 @@ A Mapped DboDatabase must have the following characteristics
 * All `Wt::Dbo::ptr<...>` must be disconnected from `Dbo::Session` management before reloading data.
 * `Wt::Dbo::ptr<...>` objects must never be modified from within DboDatabase nor from outside of DboDatabase.
 * `Wt::Dbo::ptr<...>` getter functions must return const protected Dbo. `Wt::Dbo::ptr<const Dbo>`
+* A read lock that can be grabbed from outside DboDatabase
 
 ## Significance of disconnecting pointers before reloading
 `Wt::Dbo::Session` itself maps all loaded `Wt::Dbo::ptr<...>` objects. Attempting to reloading data from database using `Wt::Dbo::collection` would simply return the same `Wt::Dbo::ptr<...>` to prevent unnecessary look up in the database backend. Since the `Wt::Dbo::ptr<...>` objects can be shared between multiple sessions, simply re fetching the data in `Wt::Dbo::ptr<...>` objects would result in change of data without the knowledge of the sessions which can cause unexpected behavior.
@@ -37,7 +38,7 @@ Data maybe reloaded at anytime, although a mutex would provide the thread concur
 Some DboDatabase may be able to solve this problem more easily than others. Some may not even require any further synchronization and some may require restarting all sessions. It depends on how the DboDatabase is being used.
 
 ### Common options to solve data synchronization problem
-**Allow read locking the DboDatabase**
+**Read locking the DboDatabase**
 
 This will hold up the `FetchAll()` call until the a procedure that grabbed the lock finishes. For some cases this may be a complete solution however this should be used together with another solution if the synchronization problem may occur in at any time in a session.
 
@@ -56,3 +57,11 @@ This is a catch all solution. Applications should be restarted after all events 
 **Disable reloading**
 
 If there are no effective solution or reloading is simply not required, reloading may be disabled.
+
+## How WebWidgets handle reloading
+* ModulesDatabase: Reloading disabled
+* ConfigurationsDatabase: Restarts sessions(TBC)
+* StylesDatabase: Posts changes
+* LanguagesDatabase: Posts changes
+* PagesDatabase: TBD
+* AccessPathsDatabase: TBD
