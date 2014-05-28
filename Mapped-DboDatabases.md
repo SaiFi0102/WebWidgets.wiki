@@ -13,3 +13,28 @@ A Mapped DboDatabase must have the following characteristics
 `Wt::Dbo::Session` itself maps all loaded `Wt::Dbo::ptr<...>` objects. Attempting to reloading data from database using `Wt::Dbo::collection` would simply return the same `Wt::Dbo::ptr<...>` to prevent unnecessary look up in the database backend. Since the `Wt::Dbo::ptr<...>` objects can be shared between multiple sessions, simply re fetching the data in `Wt::Dbo::ptr<...>` objects would result in change of data without the knowledge of the sessions which can cause unexpected behavior.
 
 To prevent this, `Dbo::Session::disconnectAll()` removes all mapped `Wt::Dbo::ptr<...>` objects from `Dbo::Session` management. Reloading `Wt::Dbo::ptr<...>` objects using `Wt::Dbo::collection` would no longer return the preloaded `Wt::Dbo::ptr<...>` instead it will fetch from the backend. The old `Wt::Dbo::ptr<...>` objects would be dereferenced from DboDatabase and as the nature of smart pointers, the ones that are still in reference in a session would not get deleted.
+
+## Strong exception safety
+A common practice to create strong exception safety is the following
+`void DboDatabase::FetchAll()`
+`{`
+  `WRITE_LOCK;`
+  `PtrMapType tempMap; //Create a temporary object of the same type and swap data. We'll swap it back if any exception is caught`
+  `tempMap.swap(PtrMap) //PtrMap is a member of DboDatabase`
+  `try`
+  `{`
+    `//Fetch from database backend here`
+  `}`
+  `catch(...)`
+  `{`
+    `PtrMap.swap(tempMap);`
+  `}`
+`}`
+
+## Handling reload safely
+Data maybe reloaded at anytime, although a mutex would provide the thread concurrency safety, however, the Application data synchronization may be affected if `FetchAll()` is called during a procedure such as initialization of an Application. For example if a default language configuration is used in a condition, suddenly after that `FetchAll()` is called from another thread. Another problem may occur if that language got deleted during that `FetchAll()`, the application would not find the default language in the database and all strings would printed as ??key??. Such a problem will be referred to as (DboDatabase) data synchronization problem.
+
+Some DboDatabase may be able to solve this problem more easily than others. Some may not even require any further synchronization and some may require restarting all sessions. It depends on how the DboDatabase is being used.
+
+### Common options to solve data synchronization problem
+* 
