@@ -60,7 +60,7 @@ If there are no effective solution or reloading is simply not required, reloadin
 
 ## How WebWidgets handle reloading
 * ModulesDatabase: Reloading disabled
-* ConfigurationsDatabase: Restarts sessions(TBC)
+* ConfigurationsDatabase: Using proxy with an option of restart
 * StylesDatabase: Posts changes
 * LanguagesDatabase: Posts changes
 * PagesDatabase: TBD
