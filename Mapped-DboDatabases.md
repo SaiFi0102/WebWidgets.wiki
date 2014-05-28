@@ -63,5 +63,5 @@ If there are no effective solution or reloading is simply not required, reloadin
 * ConfigurationsDatabase: Using proxy with an option of restart
 * StylesDatabase: Posts changes
 * LanguagesDatabase: Posts changes
-* PagesDatabase: TBD
+* PagesDatabase: Posts changes
 * AccessPathsDatabase: TBD
