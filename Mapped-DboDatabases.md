@@ -37,4 +37,22 @@ Data maybe reloaded at anytime, although a mutex would provide the thread concur
 Some DboDatabase may be able to solve this problem more easily than others. Some may not even require any further synchronization and some may require restarting all sessions. It depends on how the DboDatabase is being used.
 
 ### Common options to solve data synchronization problem
-* 
+**Allow read locking the DboDatabase**
+
+This will hold up the `FetchAll()` call until the a procedure that grabbed the lock finishes. For some cases this may be a complete solution however this should be used together with another solution if the synchronization problem may occur in at any time in a session.
+
+**Proxy DboDatabase**
+
+If the changes are not expected to be considered immediately, a proxy DboDatabase class can be used to store all `Wt::Dbo::ptr<...>` for the session, this proxy DboDatabase would not react to changes and will retain the old `Wt::Dbo::ptr<...>` objects till the end of the session. Old sessions would keep the old data and new session will keep the new data.
+
+**Post changes**
+
+If the changes do not affect the program's logic and only affects the user interface, it can simply be posted to all the sessions to update the data.
+
+**Restart applications**
+
+This is a catch all solution. Applications should be restarted after all events are handled(TODO check for a safe way to restart application).
+
+**Disable reloading**
+
+If there are no effective solution or reloading is simply not required, reloading may be disabled.
