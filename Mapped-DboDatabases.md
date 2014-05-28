@@ -9,7 +9,7 @@ A Mapped DboDatabase must have the following characteristics
 * `Wt::Dbo::ptr<...>` objects must never be modified from within DboDatabase nor from outside of DboDatabase.
 * `Wt::Dbo::ptr<...>` getter functions must return const protected Dbo. `Wt::Dbo::ptr<const Dbo>`
 
-### Significance of disconnecting pointers before reloading
+## Significance of disconnecting pointers before reloading
 `Wt::Dbo::Session` itself maps all loaded `Wt::Dbo::ptr<...>` objects. Attempting to reloading data from database using `Wt::Dbo::collection` would simply return the same `Wt::Dbo::ptr<...>` to prevent unnecessary look up in the database backend. Since the `Wt::Dbo::ptr<...>` objects can be shared between multiple sessions, simply re fetching the data in `Wt::Dbo::ptr<...>` objects would result in change of data without the knowledge of the sessions which can cause unexpected behavior.
 
 To prevent this, `Dbo::Session::disconnectAll()` removes all mapped `Wt::Dbo::ptr<...>` objects from `Dbo::Session` management. Reloading `Wt::Dbo::ptr<...>` objects using `Wt::Dbo::collection` would no longer return the preloaded `Wt::Dbo::ptr<...>` instead it will fetch from the backend. The old `Wt::Dbo::ptr<...>` objects would be dereferenced from DboDatabase and as the nature of smart pointers, the ones that are still in reference in a session would not get deleted.
