@@ -1,3 +1,6 @@
+> This wiki is currently written and managed only for the WebWidgets developer(s) and may or may not be clear to anyone without the knowledge of the structure of WebWidgets.
+
+***
 WebWidgets is a very flexible and powerful website CMS platform written in C++ with the help of Wt library. It is to feature the following
 * Module based program with each module having it's own identity. However modules can be interconnected with each other.
 * Each entity on the webpage as a widget which is kept in the server memory until it is removed from the webpage.
