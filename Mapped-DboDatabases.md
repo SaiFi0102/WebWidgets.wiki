@@ -44,7 +44,7 @@ This will hold up the `FetchAll()` call until the a procedure that grabbed the l
 
 **Cached DboDatabase**
 
-If the changes are not expected to be considered immediately, read [Cached DboDatabase](asasdasd) heading
+If the changes are not expected to be considered immediately, read [Cached DboDatabase](#cached-dbodatabase) heading
 
 **Post changes**
 
