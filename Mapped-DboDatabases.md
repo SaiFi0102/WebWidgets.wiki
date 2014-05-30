@@ -42,9 +42,9 @@ Some DboDatabase may be able to solve this problem more easily than others. Some
 
 This will hold up the `FetchAll()` call until the a procedure that grabbed the lock finishes. For some cases this may be a complete solution however this should be used together with another solution if the synchronization problem may occur in at any time in a session.
 
-**Proxy DboDatabase**
+**Cached DboDatabase**
 
-If the changes are not expected to be considered immediately, a proxy DboDatabase class can be used to store all `Wt::Dbo::ptr<...>` for the session, this proxy DboDatabase would not react to changes and will retain the old `Wt::Dbo::ptr<...>` objects till the end of the session. Old sessions would keep the old data and new session will keep the new data.
+If the changes are not expected to be considered immediately, read [Cached DboDatabase](asasdasd) heading
 
 **Post changes**
 
@@ -59,9 +59,37 @@ This is a catch all solution. Applications should be restarted after all events 
 If there are no effective solution or reloading is simply not required, reloading may be disabled.
 
 ## How WebWidgets handle reloading
-* ModulesDatabase: Reloading disabled
-* ConfigurationsDatabase: Using proxy with an option of restart
-* StylesDatabase: Posts changes
-* LanguagesDatabase: Posts changes
-* PagesDatabase: Posts changes
-* AccessPathsDatabase: TBD
+
+### ModulesDatabase
+Reloading is disabled for modules database due to the facts
+* If any new module is added or delete it would require a server restart to load the module library
+* Module names/versions are not included in any part of the application except for control panel
+
+### ConfigurationsDatabase
+All sessions cache configurations, therefore a reload would only affect future sessions. Control panel would also have a restart applications option in case the change of configuration is very important.
+
+### StylesDatabase
+Posts the following changes to all sessions
+* Style CssStyleSheet(cleared and repopulated)
+* Template CssStyleSheets(cleared and repopulated)
+* Dbo Templates(new `Dbo::ptr<...>` replaces the old one)
+
+If the selected style is deleted, non-cached version of ConfigurationsDatabase is used to check the default style and that style is set as the current style.
+
+### LanguagesDatabase
+Posts the changes to all widgets that uses `tr()` or `trn()` in all sessions by replacing the old `Dbo::ptr<...>` with the new one.
+
+If the selected language is deleted or uninstalled, non-cached version of ConfigurationsDatabase is used to check the default language access path. If the access path does not require change in hostname, the language is simply changed otherwise the language is not changed and the cached version of the deleted language is used. Future calls to `tr()` or `trn()` would translate to default language. A notification is given to the user to switch to the default language.
+
+### PagesDatabase
+Posts the changes to all sessions. If a page loaded in a session is deleted, it is removed from . If the user is currently on that page, forms are disabled and the user is notified of the deletion.
+
+### AccessPathsDatabase
+To be determined.
+
+## Cached DboDatabase
+If the changes in DboDatabase are not expected to be considered by a session immediately, a `DboDatabaseCache` class can be used to store all `Wt::Dbo::ptr<...>` for the session, this `DboDatabaseCache` would not react to changes and will retain the old `Wt::Dbo::ptr<...>` objects till the end of the session. Old sessions would keep the old data and new session will use the new data.
+
+It is important to grab a read lock in the database by creating a RAII `ReadLock` class before copying the `Wt::Dbo::ptr<...>` objects from the active database.
+
+**(NOT CONFIRMED)** If your database has too many items, consider using `Boost.MultiIndex` as it does not create a copy of the key objects unlike stl containers such as std::map
