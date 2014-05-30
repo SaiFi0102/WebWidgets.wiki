@@ -1,0 +1,1 @@
+> This wiki is currently written and managed only for the WebWidgets developer(s) and may or may not be clear to anyone without the knowledge of the structure of WebWidgets.
