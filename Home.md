@@ -14,3 +14,4 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Configuration and allowing removing or forcefully adding www
 * Keep a record of hostnames used to visit website
 * Built in style
+* Consider abstracting DboDatabase
