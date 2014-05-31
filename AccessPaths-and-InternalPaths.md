@@ -22,6 +22,12 @@ Access paths may conflict with each other where there are two access paths such 
 
 And if the website is accessed with such a hostname and internal path, WebWidgets will choose the one the administrator has set in the configuration. There are configurations for both language access path conflicts and country access path conflicts.
 
+The following access paths may conflict, however, WebWidgets prioritizes them in the following order
+
+1. One that is **based on the combination of both, hostname and internal path**
+2. One that is **based on hostname** and independent of internal path
+3. One that is **based on internal path** and independent of hostname
+
 ## Reserved internal paths
 WebWidgets reserves the following access paths's internal paths in the following order
 
