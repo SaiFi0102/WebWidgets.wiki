@@ -9,10 +9,8 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Control Panel to add/remove/manage the modules and almost every aspect of the website.
 
 ## Todo
-* Handle errors by emitting a signal to allow admin widgets that log errors
+* Server signal utility
 * Configuration of mobile browser redirect mode
-* `Application::internalPathAfter()`
 * Configuration and allowing removing or forcefully adding www
-* Keep a record of hostnames used to visit website
 * Built in style
 * Consider abstracting DboDatabase
