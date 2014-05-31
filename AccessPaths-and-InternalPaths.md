@@ -56,6 +56,8 @@ If the language selected by the user is the default language, it will be removed
 WebWidgets will not add or remove language from internal path except if the language selected is the default language.
 ### 4. No restrictions
 WebWidgets will not add or remove any language from internal path.
+### 5. Language is NOT considered from internal path
+This may or may not be implemented or removed.
 
 ## Country access paths
 Country access paths are not implemented yet.
