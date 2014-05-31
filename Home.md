@@ -9,8 +9,9 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Control Panel to add/remove/manage the modules and almost every aspect of the website.
 
 ## Todo
+1. DboTemplate, Dbo `tr()`/`trn()`
+2. Configuration of mobile browser redirect mode
+3. Configuration and allowing removing or forcefully adding www
+4. Built in style
+5. Consider abstracting DboDatabase
 * Server signal utility
-* Configuration of mobile browser redirect mode
-* Configuration and allowing removing or forcefully adding www
-* Built in style
-* Consider abstracting DboDatabase
