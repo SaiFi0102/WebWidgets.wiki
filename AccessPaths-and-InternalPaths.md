@@ -25,8 +25,7 @@ And if the website is accessed with such a hostname and internal path, WebWidget
 The following access paths may conflict, however, WebWidgets prioritizes them in the following order
 
 1. One that is **based on the combination of both, hostname and internal path**
-2. One that is **based on hostname** and independent of internal path
-3. One that is **based on internal path** and independent of hostname
+2. One that is **based on hostname** OR one that is **based on internal path**. Access path is chosen according to the configuration as explained in the preview paragraph
 
 ## Reserved internal paths
 WebWidgets reserves the following access paths's internal paths in the following order
