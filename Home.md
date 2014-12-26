@@ -9,11 +9,11 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Control Panel to add/remove/manage the modules and almost every aspect of the website.
 
 ## Todo(Priority)
+1. Parent/Child pages
 1. Module/Page abstraction
 2. Template CSS style sheet
 3. Page stack/template managing widget
-4. Parent/Child pages
-5. Default style
+4. Default style
 
 ## Todo
 1. Configuration of mobile browser redirect mode
