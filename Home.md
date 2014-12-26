@@ -18,4 +18,5 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 ## Todo
 1. Configuration of mobile browser redirect mode
 2. Configuration and allowing, removing or forcefully adding www
-3. Server signal utility
+3. Live logs widget
+4. Server signal utility
