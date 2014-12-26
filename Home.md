@@ -9,14 +9,12 @@ WebWidgets is a very flexible and powerful website CMS platform written in C++ w
 * Control Panel to add/remove/manage the modules and almost every aspect of the website.
 
 ## Todo(Priority)
+1. Module/Page abstraction
 1. Page stack/template managing widget
 2. Parent/Child pages
 3. Default style
 
 ## Todo
-1. Wt Dbo Ptr reference counting is not thread safe
-2. Use `WServer::postAll()` instead
-2. Configuration of mobile browser redirect mode
-3. Configuration and allowing, removing or forcefully adding www
-5. Consider abstracting DboDatabase
-6. Server signal utility
+1. Configuration of mobile browser redirect mode
+2. Configuration and allowing, removing or forcefully adding www
+3. Server signal utility
