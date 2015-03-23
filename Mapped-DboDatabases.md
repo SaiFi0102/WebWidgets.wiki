@@ -1,19 +1,18 @@
-Mapped DboDatabase is a class that maps `Wt::Dbo::ptr<...>` objects in memory when the server is initialized. It may be accessed by multiple sessions and threads. The purpose of such a database is so that session independent data can be shared between sessions without having to duplicate the data. DboDatabase's getter functions are also much faster than looking up in the database backend on demand since the data is mapped in memory instead of disk.
+Mapped DboDatabase is a class that maps `boost::shared_ptr<...>` objects in memory when the server is initialized. It may be accessed by multiple sessions and threads. The purpose of such a database is so that session independent data can be shared between sessions without having to duplicate the data. DboDatabase's getter functions are also much faster than looking up in the database backend on demand since the data is mapped in memory instead of disk.
 
 ## Characteristics for a DboDatabase
 A Mapped DboDatabase must have the following characteristics
 * A mutex with read/write locking functions
-* 1 or more containers to map `Wt::Dbo::ptr<...>` objects
+* 1 or more containers to map `boost::shared_ptr<...>` objects
 * A `FetchAll()` function that loads/reloads data from the backend. This function must write lock the mutex before any making any changes to object members and must have a strong exception safety to make sure that any changes are reverted in the case of an exception being thrown.
-* All `Wt::Dbo::ptr<...>` must be disconnected from `Dbo::Session` management before reloading data.
-* `Wt::Dbo::ptr<...>` objects must never be modified from within DboDatabase nor from outside of DboDatabase.
-* `Wt::Dbo::ptr<...>` getter functions must return const protected Dbo. `Wt::Dbo::ptr<const Dbo>`
+* `boost::shared_ptr<...>` objects must never be modified from within DboDatabase nor from outside of DboDatabase.
+* `boost::shared_ptr<...>` getter functions must return const protected Dbo. `boost::shared_ptr<const Dbo>`
 * A read lock that can be grabbed from outside DboDatabase
 
 ## Significance of disconnecting pointers before reloading
-`Wt::Dbo::Session` itself maps all loaded `Wt::Dbo::ptr<...>` objects. Attempting to reloading data from database using `Wt::Dbo::collection` would simply return the same `Wt::Dbo::ptr<...>` to prevent unnecessary look up in the database backend. Since the `Wt::Dbo::ptr<...>` objects can be shared between multiple sessions, simply re fetching the data in `Wt::Dbo::ptr<...>` objects would result in change of data without the knowledge of the sessions which can cause unexpected behavior.
+`Wt::Dbo::Session` itself maps all loaded `boost::shared_ptr<...>` objects. Attempting to reloading data from database using `Wt::Dbo::collection` would simply return the same `boost::shared_ptr<...>` to prevent unnecessary look up in the database backend. Since the `boost::shared_ptr<...>` objects can be shared between multiple sessions, simply re fetching the data in `boost::shared_ptr<...>` objects would result in change of data without the knowledge of the sessions which can cause unexpected behavior.
 
-To prevent this, `Dbo::Session::disconnectAll()` removes all mapped `Wt::Dbo::ptr<...>` objects from `Dbo::Session` management. Reloading `Wt::Dbo::ptr<...>` objects using `Wt::Dbo::collection` would no longer return the preloaded `Wt::Dbo::ptr<...>` instead it will fetch from the backend. The old `Wt::Dbo::ptr<...>` objects would be dereferenced from DboDatabase and as the nature of smart pointers, the ones that are still in reference in a session would not get deleted.
+To prevent this, `Dbo::Session::disconnectAll()` removes all mapped `boost::shared_ptr<...>` objects from `Dbo::Session` management. Reloading `boost::shared_ptr<...>` objects using `Wt::Dbo::collection` would no longer return the preloaded `boost::shared_ptr<...>` instead it will fetch from the backend. The old `boost::shared_ptr<...>` objects would be dereferenced from DboDatabase and as the nature of smart pointers, the ones that are still in reference in a session would not get deleted.
 
 ## Strong exception safety
 A common practice to create strong exception safety is the following
@@ -88,8 +87,8 @@ Posts the changes to all sessions. If a page loaded in a session is deleted, it 
 To be determined.
 
 ## Cached DboDatabase
-If the changes in DboDatabase are not expected to be considered by a session immediately, a `DboDatabaseCache` class can be used to store all `Wt::Dbo::ptr<...>` for the session, this `DboDatabaseCache` would not react to changes and will retain the old `Wt::Dbo::ptr<...>` objects till the end of the session. Old sessions would keep the old data and new session will use the new data.
+If the changes in DboDatabase are not expected to be considered by a session immediately, a `DboDatabaseCache` class can be used to store all `boost::shared_ptr<...>` for the session, this `DboDatabaseCache` would not react to changes and will retain the old `boost::shared_ptr<...>` objects till the end of the session. Old sessions would keep the old data and new session will use the new data.
 
-It is important to grab a read lock in the database by creating a RAII `ReadLock` class before copying the `Wt::Dbo::ptr<...>` objects from the active database.
+It is important to grab a read lock in the database by creating a RAII `ReadLock` class before copying the `boost::shared_ptr<...>` objects from the active database.
 
 **(NOT CONFIRMED)** If your database has too many items, consider using `Boost.MultiIndex` as it does not create a copy of the key objects unlike stl containers such as std::map
