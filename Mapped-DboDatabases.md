@@ -1,25 +1,31 @@
-Mapped DboDatabase is a class that maps `boost::shared_ptr<...>` objects in memory when the server is initialized. It may be accessed by multiple sessions and threads. The purpose of such a database is so that session independent data can be shared between sessions without having to duplicate the data. DboDatabase's getter functions are also much faster than looking up in the database backend on demand since the data is mapped in memory instead of disk.
+`AbstractDboDatabase` is a class that maps `boost::shared_ptr<...>` objects in memory when the server is initialized. It may be accessed by multiple sessions and threads. The purpose of DboDatabase is to share session independent data between sessions without having to duplicate the data or re querying the SQL backend.
 
-## Characteristics for a DboDatabase
-A Mapped DboDatabase must have the following characteristics
-* A mutex with read/write locking functions
+`AbstractDboDatabase` and it's thread safety is managed by `DboDatabaseManager` which handles the following functions
+* Adding/Removing `AbstractDboDatabase` in management
+* Loading/Reloading
+* Read/Write locking
+* Managing `Wt::Dbo::Session` thread safely for each `AbstractDboDatabase`
+
+Wt::Dbo::ptr are not stored because they are thread unsafe, therefore a separate data structure has to be used to store Dbo data.
+
+## Thread Safety
+All `DboDatabaseManager` setter functions, Add/Remove/Load/Reload acquires an exclusive write lock and all read functions grab a shared read lock. A read lock can be acquired by using the RAII `ReadLock` class. All DboDatabase getter functions should acquire `ReadLock`. All DboDatabase setter functions are called initially with the write lock acquired therefore getter functions should not be used to avoid deadlock.
+
+## Characteristics of a DboDatabase
+A DboDatabase have the following characteristics
+* A name for the DboDatabase
 * 1 or more containers to map `boost::shared_ptr<...>` objects
-* A `FetchAll()` function that loads/reloads data from the backend. This function must write lock the mutex before any making any changes to object members and must have a strong exception safety to make sure that any changes are reverted in the case of an exception being thrown.
-* `boost::shared_ptr<...>` objects must never be modified from within DboDatabase nor from outside of DboDatabase.
-* `boost::shared_ptr<...>` getter functions must return const protected Dbo. `boost::shared_ptr<const Dbo>`
-* A read lock that can be grabbed from outside DboDatabase
-
-## Significance of disconnecting pointers before reloading
-`Wt::Dbo::Session` itself maps all loaded `boost::shared_ptr<...>` objects. Attempting to reloading data from database using `Wt::Dbo::collection` would simply return the same `boost::shared_ptr<...>` to prevent unnecessary look up in the database backend. Since the `boost::shared_ptr<...>` objects can be shared between multiple sessions, simply re fetching the data in `boost::shared_ptr<...>` objects would result in change of data without the knowledge of the sessions which can cause unexpected behavior.
-
-To prevent this, `Dbo::Session::disconnectAll()` removes all mapped `boost::shared_ptr<...>` objects from `Dbo::Session` management. Reloading `boost::shared_ptr<...>` objects using `Wt::Dbo::collection` would no longer return the preloaded `boost::shared_ptr<...>` instead it will fetch from the backend. The old `boost::shared_ptr<...>` objects would be dereferenced from DboDatabase and as the nature of smart pointers, the ones that are still in reference in a session would not get deleted.
+* A protected `FetchAll()` function that reloads data from the backend. This function must have a strong exception safety to make sure that any changes are reverted in the case an exception is thrown.
+* A protected `Load()` function which maps the Dbo types in `Wt::Dbo::Session` and to `FetchAll()`
+* A protected `Reload()` function to `FetchAll()`
+* `boost::shared_ptr<...>` objects must not be modified from within DboDatabase nor from outside of DboDatabase.
+* `boost::shared_ptr<...>` getter functions must return const protected contained class. `boost::shared_ptr<const Class>`
 
 ## Strong exception safety
 A common practice to create strong exception safety is the following
 `void DboDatabase::FetchAll()`
 `{`
-  `WRITE_LOCK;`
-  `PtrMapType tempMap; //Create a temporary object of the same type and swap data. We'll swap it back if any exception is caught`
+  `ContainerType tempContainer; //Create a temporary object of the same type and swap data. We'll swap it back if any exception is caught`
   `tempMap.swap(PtrMap) //PtrMap is a member of DboDatabase`
   `try`
   `{`
@@ -27,23 +33,25 @@ A common practice to create strong exception safety is the following
   `}`
   `catch(...)`
   `{`
-    `PtrMap.swap(tempMap);`
+    `TempContainer.swap(tempContainer);`
   `}`
 `}`
 
 ## Handling reload safely
-Data maybe reloaded at anytime, although a mutex would provide the thread concurrency safety, however, the Application data synchronization may be affected if `FetchAll()` is called during a procedure such as initialization of an Application. For example if a default language configuration is used in a condition, suddenly after that `FetchAll()` is called from another thread. Another problem may occur if that language got deleted during that `FetchAll()`, the application would not find the default language in the database and all strings would printed as ??key??. Such a problem will be referred to as (DboDatabase) data synchronization problem.
+Data maybe reloaded at anytime, although a mutex would provide thread safety, however, the Application data synchronization may be affected if `FetchAll()` is called during a procedure such as initialization of an Application. For example if a default language configuration is used in a condition, suddenly after that `FetchAll()` is called from another thread. Another problem may occur if that language got deleted during that `FetchAll()`, the application would not find the default language in the database and all strings would printed as ??key??. Such a problem will be referred to as (DboDatabase) data synchronization problem.
 
 Some DboDatabase may be able to solve this problem more easily than others. Some may not even require any further synchronization and some may require restarting all sessions. It depends on how the DboDatabase is being used.
 
 ### Common options to solve data synchronization problem
 **Read locking the DboDatabase**
 
-This will hold up the `FetchAll()` call until the a procedure that grabbed the lock finishes. For some cases this may be a complete solution however this should be used together with another solution if the synchronization problem may occur in at any time in a session.
+This will hold up the `DboDatabaseManage::Reload()` call until lock is released or goes out of scope. For some cases this may be a complete solution however this should be used together with another solution if the synchronization problem may occur in at any time in a session.
 
 **Cached DboDatabase**
 
-If the changes are not expected to be considered immediately, read [Cached DboDatabase](#cached-dbodatabase) heading
+If the changes in DboDatabase are not expected to be considered by a session immediately, a `DboDatabaseCache` class can be used to store all `boost::shared_ptr<...>` for the session, this `DboDatabaseCache` would not react to changes and will retain the old `boost::shared_ptr<...>` objects till the end of the session. Old sessions would keep the old data and new session will use the new data.
+
+It is important to grab a read lock in the database by creating a RAII `ReadLock` class before copying the `boost::shared_ptr<...>` objects from the active database.
 
 **Post changes**
 
@@ -86,9 +94,3 @@ Posts the changes to all sessions. If a page loaded in a session is deleted, it 
 ### AccessPathsDatabase
 To be determined.
 
-## Cached DboDatabase
-If the changes in DboDatabase are not expected to be considered by a session immediately, a `DboDatabaseCache` class can be used to store all `boost::shared_ptr<...>` for the session, this `DboDatabaseCache` would not react to changes and will retain the old `boost::shared_ptr<...>` objects till the end of the session. Old sessions would keep the old data and new session will use the new data.
-
-It is important to grab a read lock in the database by creating a RAII `ReadLock` class before copying the `boost::shared_ptr<...>` objects from the active database.
-
-**(NOT CONFIRMED)** If your database has too many items, consider using `Boost.MultiIndex` as it does not create a copy of the key objects unlike stl containers such as std::map
